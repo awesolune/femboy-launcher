@@ -1,5 +1,63 @@
 [
   {
+    "version": "0.11.2",
+    "date": "2026-12-13",
+    "items": [
+      {
+        "icon": "💾",
+        "title": "Папка игры на другом диске",
+        "text": "выбери папку в настройках: сборки, миры, Java и точки восстановления копируются и проверяются. Старые файлы сохраняются; ссылки на чужие папки останавливают перенос"
+      },
+      {
+        "icon": "❄️",
+        "title": "Новогоднее оформление",
+        "text": "с 15 декабря по 10 января светлая и тёмная темы получают праздничный пейзаж, гирлянду и наряд котика. Сезонное оформление можно отключить"
+      },
+      {
+        "icon": "🖼️",
+        "title": "Обои Windows",
+        "text": "в настройках оформления можно установить дневные или ночные обои. Рабочий стол не меняется автоматически"
+      },
+      {
+        "icon": "🐱",
+        "title": "Стандартный Бойкиссер",
+        "text": "для офлайн-аккаунта без собственного скина доступен Бойкиссер. При первом подключении может понадобиться интернет; видимость другим игрокам зависит от сервера"
+      },
+      {
+        "icon": "☁️",
+        "title": "Облако",
+        "text": "проверка с облачным клиентом на двух физических ПК по-прежнему отложена; сохраняй отдельную копию важных миров"
+      }
+    ],
+    "itemsEn": [
+      {
+        "icon": "💾",
+        "title": "Game folder on another drive",
+        "text": "choose a folder in settings: instances, worlds, Java and restore points are copied and verified. Originals are kept; links to external folders stop the transfer"
+      },
+      {
+        "icon": "❄️",
+        "title": "New Year decorations",
+        "text": "from December 15 through January 10, light and dark themes gain a festive landscape, lights and a kitty outfit. Seasonal decorations can be disabled"
+      },
+      {
+        "icon": "🖼️",
+        "title": "Windows wallpapers",
+        "text": "set the day or night wallpaper from appearance settings. The desktop is never changed automatically"
+      },
+      {
+        "icon": "🐱",
+        "title": "Default Boykisser",
+        "text": "offline accounts without a custom skin get Boykisser. The first connection may need internet; visibility to other players depends on the server"
+      },
+      {
+        "icon": "☁️",
+        "title": "Cloud sync",
+        "text": "testing with a cloud client on two physical PCs remains deferred; keep a separate backup of important worlds"
+      }
+    ]
+  },
+  {
     "version": "0.11.1",
     "date": "2026-11-22",
     "items": [

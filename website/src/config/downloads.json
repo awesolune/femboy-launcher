@@ -1,13 +1,12 @@
 {
   "release": {
-    "version": "0.11.1",
-    "date": "2026-11-22",
+    "version": "0.11.2",
+    "date": "2026-12-13",
     "highlights": [
-      "Новая основа",
-      "Удаление файлов в Windows",
-      "Модальные окна",
-      "Копирование итогов игры",
-      "Границы проверки выпуска",
+      "Папка игры на другом диске",
+      "Новогоднее оформление",
+      "Обои Windows",
+      "Стандартный Бойкиссер",
       "Облако"
     ]
   },
@@ -22,14 +21,14 @@
     "setup": {
       "fileName": "FemboyLauncher-Setup-{version}.exe",
       "url": "",
-      "sizeBytes": 109542871,
-      "sha256": "6de7b692bdc17b8f44ed3b1357195941e55e047feaed031d0b1ebff2485cbeda"
+      "sizeBytes": 118086366,
+      "sha256": "bd82ff4b9ab3dec27d31163aca0ed5a933c6b622d9bd988be314c43355fdfd0f"
     },
     "portable": {
       "fileName": "FemboyLauncher-Portable-{version}.exe",
       "url": "",
-      "sizeBytes": 109283371,
-      "sha256": "d9da26c7df5d51dda69058a9684c8f089b65dc35cb685958b389874d73417efa"
+      "sizeBytes": 117826864,
+      "sha256": "eac75ba465e7405ec555b6b40a31792be15ee24fac6acc7f12b27cb0ba2f2264"
     }
   }
 }
