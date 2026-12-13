@@ -44,16 +44,16 @@ function boykisser(crop) {
       <path fill="#ffd978" d="M 104 34 l 2.5 5 5.5 0.8 -4 3.9 0.9 5.5 -4.9 -2.6 -4.9 2.6 0.9 -5.5 -4 -3.9 5.5 -0.8 z"/>
     </g>
     <g class="acc acc-winter">
-      <path class="ln" fill="#8ec9ff" d="M 74 151 Q 104 163 134 151 L 134 163 Q 104 177 74 163 Z"/>
-      <path class="ln" fill="#8ec9ff" d="M 118 164 L 135 160 L 141 185 L 123 189 Z"/>
-      <path fill="none" stroke="#fff" stroke-width="3" d="M 123 174 L 137 170 M 125 182 L 139 178"/>
+      <path class="ln" fill="#e2b8f2" d="M 74 151 Q 104 163 134 151 L 136 164 Q 104 177 72 164 Z"/>
+      <path class="ln" fill="#f5a8d1" d="M 118 165 L 135 160 L 142 184 L 123 189 Z"/>
+      <path fill="none" stroke="#fff2fa" stroke-width="3" d="M 78 158 L 85 169 M 99 163 L 104 173 M 123 174 L 138 170 M 125 181 L 140 177"/>
     </g>
     <g class="acc acc-newyear">
       <path class="ln" fill="#e5304d" d="M 68 64 C 72 30 122 18 156 40 C 166 47 166 58 160 62 C 140 52 118 48 68 64 Z"/>
       <ellipse class="ln" fill="#fff" cx="108" cy="64" rx="46" ry="9"/>
       <circle class="ln" fill="#fff" cx="162" cy="60" r="9"/>
-      <path class="ln" fill="#d95279" d="M 72 155 Q 103 166 137 153 L 143 163 Q 108 178 69 166 Z"/>
-      <path class="ln" fill="#d95279" d="M 122 166 L 137 163 L 143 179 L 128 181 Z"/>
+      <path class="ln" fill="#e2b8f2" d="M 72 155 Q 103 166 137 153 L 143 163 Q 108 178 69 166 Z"/>
+      <path class="ln" fill="#f5a8d1" d="M 122 166 L 137 163 L 143 179 L 128 181 Z"/>
       <path fill="none" stroke="#fff2f8" stroke-width="2.5" d="M 82 160 L 86 166 M 100 163 L 104 169 M 119 162 L 123 168"/>
     </g>
     <g class="acc acc-bow">
