@@ -1,5 +1,33 @@
 [
   {
+    "version": "0.11.3",
+    "date": "2026-12-13",
+    "items": [
+      {
+        "icon": "❄️",
+        "title": "Зимний значок",
+        "text": "значок лаунчера получил праздничную шапочку и снежинку"
+      },
+      {
+        "icon": "🧣",
+        "title": "Зимний котик",
+        "text": "в сезонном оформлении котик надевает розово-сиреневый шарф и варежки; выбранный вручную аксессуар сохраняется"
+      }
+    ],
+    "itemsEn": [
+      {
+        "icon": "❄️",
+        "title": "Winter icon",
+        "text": "the launcher icon now has a festive hat and snowflake"
+      },
+      {
+        "icon": "🧣",
+        "title": "Winter kitty",
+        "text": "with seasonal decorations enabled, the kitty wears a pink and lilac scarf and mittens; your chosen accessory remains in place"
+      }
+    ]
+  },
+  {
     "version": "0.11.2",
     "date": "2026-12-13",
     "items": [

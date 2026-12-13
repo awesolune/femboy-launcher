@@ -1,13 +1,10 @@
 {
   "release": {
-    "version": "0.11.2",
+    "version": "0.11.3",
     "date": "2026-12-13",
     "highlights": [
-      "Папка игры на другом диске",
-      "Новогоднее оформление",
-      "Обои Windows",
-      "Стандартный Бойкиссер",
-      "Облако"
+      "Зимний значок",
+      "Зимний котик"
     ]
   },
   "storage": {
@@ -21,14 +18,14 @@
     "setup": {
       "fileName": "FemboyLauncher-Setup-{version}.exe",
       "url": "",
-      "sizeBytes": 118086366,
-      "sha256": "bd82ff4b9ab3dec27d31163aca0ed5a933c6b622d9bd988be314c43355fdfd0f"
+      "sizeBytes": 119375448,
+      "sha256": "2cafa8eb1671722665a082703479c20319ef6a9a4482a34de0398b9740b12c1c"
     },
     "portable": {
       "fileName": "FemboyLauncher-Portable-{version}.exe",
       "url": "",
-      "sizeBytes": 117826864,
-      "sha256": "eac75ba465e7405ec555b6b40a31792be15ee24fac6acc7f12b27cb0ba2f2264"
+      "sizeBytes": 119085489,
+      "sha256": "023e63b44dd9d30173b183d8be7c175dbe8b4b28144953efab189e8f0bbe0ce8"
     }
   }
 }
