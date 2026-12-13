@@ -155,4 +155,4 @@ function start({ onChange } = {}) {
   };
 }
 
-module.exports = { get, check, sweep, start };
+module.exports = { get, check, sweep, start, idle: () => running || Promise.resolve() };

@@ -8,10 +8,10 @@ function fixture(t, { initial, mode } = {}) {
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const jar = path.join(root, 'authlib-injector.jar');
   if (initial) fs.writeFileSync(jar, initial);
-  const calls = [], m = { exports: {} }; let cancelled = false;
+  const calls = [], m = { exports: {} }; let cancelled = false, serverStarts = 0;
   vm.runInNewContext(fs.readFileSync(path.join(core, 'yggdrasil.js'), 'utf8'), {
     module: m, process, Buffer,
-    require: name => name === './injector-pin.json' ? { ...pin, urls: [...pin.urls] } : name === './store' ? { baseDir: () => root } : name === './net' ? {
+    require: name => name === 'http' ? { createServer: (...args) => { serverStarts++; return require('http').createServer(...args); } } : name === './injector-pin.json' ? { ...pin, urls: [...pin.urls] } : name === './store' ? { baseDir: () => root } : name === './net' ? {
       getJson() { assert.fail('runtime metadata is not a source of trust'); },
       download: async (url, file) => {
         calls.push(url);
@@ -23,7 +23,7 @@ function fixture(t, { initial, mode } = {}) {
       throwIfCancelled() { if (cancelled) throw Object.assign(Error('fixture cancelled'), { cancelled: true }); },
     } : name === './fsx' && mode === 'rename-error' ? { renameRetry() { throw Error('fixture rename denied'); } } : name.startsWith('.') ? require(path.resolve(core, name)) : require(name),
   });
-  return { root, jar, calls, ensure: m.exports.ensureInjector };
+  return { root, jar, calls, ensure: m.exports.ensureInjector, jvmArgs: m.exports.jvmArgs, serverStarts: () => serverStarts };
 }
 test('verified cache works offline without metadata requests', async t => {
   const f = fixture(t, { initial: payload, mode: 'offline' });
@@ -38,6 +38,11 @@ test('unverified cache is never returned on network failure and stays available 
   await assert.rejects(f.ensure(), /fixture offline/);
   assert.equal(fs.readFileSync(f.jar, 'utf8'), 'OLD UNTRUSTED');
   assert.deepEqual(fs.readdirSync(f.root), ['authlib-injector.jar']);
+});
+test('an unavailable injector never starts the local skin server', async t => {
+  const f = fixture(t, { mode: 'offline' });
+  await assert.rejects(f.jvmArgs(), /Не удалось скачать authlib-injector/);
+  assert.equal(f.serverStarts(), 0);
 });
 test('bad downloaded bytes are discarded and only pinned mirrors are tried', async t => {
   const f = fixture(t, { mode: 'bad-first' });

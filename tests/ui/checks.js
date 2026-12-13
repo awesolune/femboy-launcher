@@ -600,6 +600,47 @@ function extra(version) {
         return hiddenAt0 && shownAt2 && texts && cancelled && okToast && aheadShown && aheadCancelled && forced && errOk && calls === 5 ? r : 'EXC ' + JSON.stringify(r);
       } finally { window.call = o2; state.sync = oSync; renderSync(); closeModal(); await s(300); }`],
     ['место на диске', `showPage('settings'); await scanStorage(); await s(1500); showPage('instances'); return 1`],
+    ['выбор диска: отмена, успех и ошибка', `const originalCall = window.call; const previous = state.system.gameDataDir; let result = null;
+      window.call = async (ch, ...args) => ch === 'storage:moveGameData' ? (result instanceof Error ? Promise.reject(result) : result) : originalCall(ch, ...args);
+      try {
+        showPage('settings'); showSection('data'); renderSettings(); await s(200);
+        const button = document.querySelector('#gameDataMove'); const info = document.querySelector('#gameDataMoveResult');
+        button.click(); await s(100); const cancelled = state.system.gameDataDir === previous && !button.disabled;
+        result = { previous: 'old-folder', current: 'new-folder' }; button.click(); await s(100);
+        const success = state.system.gameDataDir === 'new-folder' && document.querySelector('#gameDataPath').textContent === 'new-folder' && info.textContent.includes('old-folder');
+        result = new Error('test failure'); button.click(); await s(100); const failure = info.textContent.includes('test failure') && !button.disabled;
+        return cancelled && success && failure;
+      } finally { window.call = originalCall; state.system.gameDataDir = previous; renderSettings(); showPage('instances'); }`],
+    ['обои Windows: две картинки, выбор и ошибка', `const oldCall = window.call; let selected = ''; let fail = false;
+      window.call = async (ch, ...args) => ch === 'settings:applyWallpaper' ? (fail ? Promise.reject(new Error('wallpaper error')) : (selected = args[0], {})) : oldCall(ch, ...args);
+      try {
+        showPage('settings'); showSection('look'); await s(300);
+        const imgs = [...document.querySelectorAll('#desktopWallpapers img')];
+        await Promise.all(imgs.map((img) => img.decode()));
+        document.querySelector('[data-wallpaper="day"]').click(); await s(100); const day = selected === 'day';
+        document.querySelector('[data-wallpaper="night"]').click(); await s(100); const night = selected === 'night';
+        fail = true; document.querySelector('[data-wallpaper="day"]').click(); await s(100);
+        return day && night && imgs.every((img) => img.naturalWidth > 0) && document.querySelector('#wallpaperResult').textContent.includes('wallpaper error') && [...document.querySelectorAll('#desktopWallpapers button')].every((b) => !b.disabled);
+      } finally { window.call = oldCall; showPage('instances'); }`],
+    ['новогодние сцены: светлая, тёмная и выключение', `const oldTheme = state.settings.theme, oldSeasonal = state.settings.seasonal;
+      try {
+        state.settings.seasonal = true; state.settings.theme = 'sakura'; applyTheme(); root.dataset.season = 'newyear';
+        const light = getComputedStyle(document.querySelector('#heroScene')).backgroundImage;
+        const a = new Image(); a.src = 'assets/season/newyear-day.png'; await a.decode();
+        state.settings.theme = 'midnight'; applyTheme(); root.dataset.season = 'newyear';
+        const dark = getComputedStyle(document.querySelector('#heroScene')).backgroundImage;
+        const b = new Image(); b.src = 'assets/season/newyear-night.png'; await b.decode();
+        state.settings.seasonal = false; applyTheme();
+        return light.includes('newyear-day.png') && dark.includes('newyear-night.png') && a.naturalWidth > 0 && b.naturalWidth > 0 && !root.dataset.season;
+      } finally { state.settings.theme = oldTheme; state.settings.seasonal = oldSeasonal; applyTheme(); }`],
+    ['стандартный скин Бойкиссера и свой скин', `const acc = activeAccount(), old = acc.skin;
+      try {
+        showPage('accounts'); await s(400); renderSkinCard();
+        const standard = acc.type === 'offline' && acc.skin?.default === true && document.querySelector('#skinModel').textContent.includes('стандартный') && !document.querySelector('[data-skin="reset"]') && document.querySelector('#skinNote').textContent.includes('Бойкиссер');
+        acc.skin = { data: Skins.PRESETS[0].make('slim').toDataURL('image/png'), model: 'slim' }; renderSkinCard();
+        const custom = !!document.querySelector('[data-skin="reset"]') && document.querySelector('#skinModel').textContent === 'Slim';
+        return standard && custom;
+      } finally { acc.skin = old; renderSkinCard(); showPage('instances'); }`],
     ['страницы по кругу', `for (const p of ['mods', 'accounts', 'settings', 'console', 'instances']) { showPage(p); await s(500); } return document.body.dataset.page`],
     [
       'отчёт для поддержки (заглушка вместо Проводника)',

@@ -7,6 +7,29 @@ const fsx = require('./fsx');
 let base = '';
 let file = '';
 let data = null;
+let gameLocation = null;
+
+function validateGameLocation(location) {
+  if (!location || typeof location.path !== 'string' || !path.isAbsolute(location.path) || !/^[a-f0-9]{32}$/.test(location.id || '')) throw new Error('Настройки папки игры повреждены');
+  const marker = fsx.readJson(path.join(location.path, '.femboy-game-data.json'));
+  if (!marker.ok || marker.data?.id !== location.id) throw new Error('Папка игры недоступна или диск отключён. Подключи диск и запусти лаунчер снова');
+  for (const part of ['minecraft', 'instances', 'java']) {
+    let st;
+    try { st = fs.lstatSync(path.join(location.path, part)); } catch {}
+    if (!st?.isDirectory() || st.isSymbolicLink()) throw new Error('Папка игры неполная или диск недоступен. Подключи диск и запусти лаунчер снова');
+  }
+  return location.path;
+}
+
+function gameBase() {
+  return gameLocation ? validateGameLocation(gameLocation) : base;
+}
+
+function activateGameLocation(location) {
+  validateGameLocation(location);
+  fsx.writeJsonAtomic(path.join(base, 'game-location.json'), location);
+  gameLocation = location;
+}
 
 const totalMb = Math.floor(os.totalmem() / 1024 / 1024);
 
@@ -77,6 +100,13 @@ const BACKUP_EVERY = 15 * 60 * 1000;
 function init(userData) {
   base = userData;
   file = path.join(base, 'launcher.json');
+  gameLocation = null;
+  const location = fsx.readJson(path.join(base, 'game-location.json'));
+  if (location.exists && !location.ok) throw new Error('Настройки папки игры повреждены; данные не изменены');
+  if (location.ok) {
+    validateGameLocation(location.data);
+    gameLocation = location.data;
+  }
   const def = defaults();
   note = null;
   lastBackup = 0;
@@ -138,12 +168,13 @@ function updateSettings(patch) {
 }
 
 function paths() {
+  const game = gameBase();
   return {
-    root: path.join(base, 'minecraft'), // общие версии, библиотеки, ассеты
-    instances: path.join(base, 'instances'),
-    java: path.join(base, 'java'),
+    root: path.join(game, 'minecraft'), // общие версии, библиотеки, ассеты
+    instances: path.join(game, 'instances'),
+    java: path.join(game, 'java'),
     skins: path.join(base, 'skins'),
   };
 }
 
-module.exports = { init, save, get, updateSettings, paths, bump, takeNote, totalMb, baseDir: () => base };
+module.exports = { init, save, get, updateSettings, paths, bump, takeNote, totalMb, baseDir: () => base, gameBase, activateGameLocation };

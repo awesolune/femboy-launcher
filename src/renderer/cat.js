@@ -52,6 +52,9 @@ function boykisser(crop) {
       <path class="ln" fill="#e5304d" d="M 68 64 C 72 30 122 18 156 40 C 166 47 166 58 160 62 C 140 52 118 48 68 64 Z"/>
       <ellipse class="ln" fill="#fff" cx="108" cy="64" rx="46" ry="9"/>
       <circle class="ln" fill="#fff" cx="162" cy="60" r="9"/>
+      <path class="ln" fill="#d95279" d="M 72 155 Q 103 166 137 153 L 143 163 Q 108 178 69 166 Z"/>
+      <path class="ln" fill="#d95279" d="M 122 166 L 137 163 L 143 179 L 128 181 Z"/>
+      <path fill="none" stroke="#fff2f8" stroke-width="2.5" d="M 82 160 L 86 166 M 100 163 L 104 169 M 119 162 L 123 168"/>
     </g>
     <g class="acc acc-bow">
       <path class="ln" fill="#ff5fa8" d="M 148 56 C 136 44 122 48 125 59 C 127 68 140 66 148 56 Z"/>

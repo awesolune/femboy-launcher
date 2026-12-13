@@ -91,6 +91,9 @@
     'Доп. аргументы JVM': 'Extra JVM arguments', 'CurseForge': 'CurseForge', 'Личный API-ключ (без него CurseForge не пускает лаунчеры)': 'Personal API key (CurseForge doesn’t let launchers in without it)',
     'Получить бесплатно:': 'Get one for free:', '→ API keys. Modrinth работает без ключа.': '→ API keys. Modrinth works without a key.',
     'Фон и котик': 'Background & kitty', 'Выбрать картинку': 'Choose image', 'Убрать': 'Remove', 'Аксессуар котика': 'Kitty accessory',
+    'Папка игры и сборок:': 'Game and instances folder:', 'Можно выбрать другой диск. После копирования старые файлы останутся на прежнем диске и будут занимать место.': 'You can choose another disk. The old files remain on the original disk and continue to take up space.', 'Выбрать папку игры…': 'Choose game folder…',
+    'Обои рабочего стола Windows': 'Windows desktop wallpaper', 'Выбери картинку и нажми «Установить». Фон лаунчера при этом не меняется.': 'Choose a picture and click Apply. This does not change the launcher background.', 'Сакура днём': 'Sakura by day', 'Сакура ночью': 'Sakura by night', 'Установить обои': 'Set wallpaper',
+    'Установить обои «Сакура днём»': 'Set Sakura by day wallpaper', 'Установить обои «Сакура ночью»': 'Set Sakura by night wallpaper',
     'Без': 'None', 'Бантик': 'Bow', 'Наушники': 'Headphones', 'Шапочка': 'Beanie',
     'Сезонное оформление (наряды, снег, фразы)': 'Seasonal decorations (outfits, snow, phrases)', 'Свои фразы котика — по одной в строке': 'Your own kitty phrases — one per line',
     'Загрузки': 'Downloads', 'Откуда качать файлы игры, Forge и Fabric': 'Where to download game files, Forge and Fabric from',
@@ -168,6 +171,8 @@
     'Сними галочки с тех, что обновлять не нужно.': 'Uncheck the ones you don’t want to update.',
     // скины
     'Скин виден тебе в игре. На серверах его увидят только там, где стоит SkinsRestorer.': 'You see the skin in game. Others on a server see it only if it runs SkinsRestorer.',
+    'Скин виден тебе в игре. На серверах его видимость другим игрокам зависит от сервера.': 'You see the skin in game. Whether other players see it depends on the server.',
+    'Стандартный Бойкиссер виден тебе в игре. Для первого подключения скина нужен интернет; на серверах его видимость другим игрокам зависит от сервера.': 'You see the default Boykisser in game. An internet connection is needed the first time the skin is enabled; whether other players see it depends on the server.',
     'Сейчас стандартный скин. Нарисуй свой, загрузи PNG или возьми скин по нику ♡': 'Default skin for now. Draw your own, upload a PNG or grab one by nickname ♡',
     'Скин и плащ лицензии меняются прямо здесь — их увидят все игроки.': 'Change your licensed skin and cape right here — everyone will see them.',
     'Пресет…': 'Preset…', 'Скин по нику…': 'Skin by nickname…', 'Взять': 'Get', 'Сохранить PNG на компьютер': 'Save PNG to computer',

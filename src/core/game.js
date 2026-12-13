@@ -229,7 +229,7 @@ async function doLaunch(id, ui, { server, world, whitelist } = {}) {
   }
 
   // Скин оффлайн-аккаунта: подключаем authlib-injector к локальному серверу скинов
-  if (acc.type === 'offline' && acc.skin) {
+  if (acc.type === 'offline') {
     ui.status('Подключаю скин…');
     try {
       const skinArgs = await yggdrasil.jvmArgs(
@@ -239,6 +239,7 @@ async function doLaunch(id, ui, { server, world, whitelist } = {}) {
       loaderArgs = [...skinArgs, ...loaderArgs];
       ui.log('Скин подключён ♡', 'info');
     } catch (e) {
+      if (e.cancelled) throw e;
       ui.log(`Скин не подключён: ${e.message}`, 'error');
     }
   }

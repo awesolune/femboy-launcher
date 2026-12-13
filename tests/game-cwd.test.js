@@ -86,6 +86,24 @@ function setup(t, { version = '1.21.1', releaseTime = '2024-08-08T12:24:45+00:00
   return { p, inst, ui, events, calls, seen, root, instances, closed, analyses, fire: (event, ...args) => engine.handlers[event]?.(...args), game: p.load('core/game') };
 }
 
+test('default offline skin attaches the local skin agent; an unavailable agent does not block the game', async (t) => {
+  const first = setup(t);
+  const ygg = first.p.load('core/yggdrasil');
+  const original = ygg.jvmArgs;
+  t.after(() => { ygg.jvmArgs = original; });
+  ygg.jvmArgs = async () => ['-javaagent:synthetic-skin-agent'];
+  assert.equal(first.p.store.get().accounts[0].skin, undefined);
+  await first.game.launch(first.inst.id, first.ui, {});
+  assert.ok(first.calls[0].customArgs.includes('-javaagent:synthetic-skin-agent'));
+
+  const second = setup(t);
+  const secondYgg = second.p.load('core/yggdrasil');
+  secondYgg.jvmArgs = async () => { throw new Error('test offline'); };
+  await second.game.launch(second.inst.id, second.ui, {});
+  assert.equal(second.calls.length, 1);
+  assert.ok(second.events.some((line) => /Скин не подключён: test offline/.test(line)));
+});
+
 test('рабочая папка игры — папка сборки; общий конфиг log4j старых версий берётся из корня игры полным путём', (t) => {
   const p = profile();
   t.after(() => p.done());

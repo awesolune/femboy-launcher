@@ -19,12 +19,12 @@ test('строки пишутся с временем и уровнем, а то
     assert.equal(file, path.join(dir, 'logs', 'launcher.log'));
     log.info('Запуск', 'версия 0.8.0');
     log.warn('IPC', 'accounts:addElyby', 'Неверный логин или пароль');
-    log.error('Сбой с токеном --accessToken abcdef123456 в C:\\Users\\Bart\\AppData\\x', new Error('boom'));
+    log.error('Сбой с токеном --accessToken abcdef123456 в C:\\Users\\SyntheticPrivateUser\\AppData\\x', new Error('boom'));
     const lines = fs.readFileSync(file, 'utf8').trimEnd().split('\n');
     assert.match(lines[0], /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3} \[INFO\] Запуск версия 0\.8\.0$/);
     assert.match(lines[1], /\[WARN\] IPC accounts:addElyby Неверный логин или пароль$/);
     const err = fs.readFileSync(file, 'utf8');
-    assert.ok(!err.includes('abcdef123456') && !err.includes('Bart'), 'токен и имя пользователя не попали в лог');
+    assert.ok(!err.includes('abcdef123456') && !err.includes('SyntheticPrivateUser'), 'токен и имя пользователя не попали в лог');
     assert.match(err, /\[ERROR\] Сбой с токеном --accessToken \*\*\* в C:\\Users\\<user>\\AppData\\x Error: boom/);
     assert.match(err, /\n {4,}at /, 'стек ошибки записан с отступом, чтобы строки лога не путались');
   } finally {

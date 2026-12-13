@@ -20,7 +20,7 @@ let lastTime = 0;
 const isGood = (s) => s.kind === 'good';
 const isJar = (rel) => /\.jar(\.disabled)?$/i.test(rel); // что в папке mods считается модом (как во вкладке «Моды»); кэши и заметки модов — нет
 
-const rootOf = (instId) => path.join(store.baseDir(), 'snapshots', instId);
+const rootOf = (instId) => path.join(store.gameBase(), 'snapshots', instId);
 const dirOf = (instId, snapId) => path.join(rootOf(instId), snapId);
 
 function checkId(snapId) {

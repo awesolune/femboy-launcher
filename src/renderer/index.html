@@ -301,6 +301,15 @@
                   <label class="field"><span>Размытие: <b id="bgBlurVal"></b></span><input type="range" id="bgBlur" min="0" max="20" step="1"></label>
                 </div>
                 <div class="card">
+                  <h3>Обои рабочего стола Windows</h3>
+                  <p class="hint">Выбери картинку и нажми «Установить». Фон лаунчера при этом не меняется.</p>
+                  <div class="desktop-wallpapers" id="desktopWallpapers">
+                    <div class="desktop-wallpaper"><img src="../assets/wallpapers/sakura-day.jpg" alt=""><span>Сакура днём</span><button class="btn soft" data-wallpaper="day" aria-label="Установить обои «Сакура днём»">Установить обои</button></div>
+                    <div class="desktop-wallpaper"><img src="../assets/wallpapers/sakura-night.jpg" alt=""><span>Сакура ночью</span><button class="btn soft" data-wallpaper="night" aria-label="Установить обои «Сакура ночью»">Установить обои</button></div>
+                  </div>
+                  <p class="hint" id="wallpaperResult" role="status" aria-live="polite"></p>
+                </div>
+                <div class="card">
                   <h3>Язык и звуки</h3>
                   <div class="field"><span>Язык / Language</span>
                     <div class="seg small" id="langSeg">
@@ -451,6 +460,11 @@
               <div class="set-cards">
                 <div class="card">
                   <h3>Место на диске</h3>
+                  <p class="hint">Папка игры и сборок:</p>
+                  <p class="hint" id="gameDataPath"></p>
+                  <p class="hint">Можно выбрать другой диск. После копирования старые файлы останутся на прежнем диске и будут занимать место.</p>
+                  <button class="btn soft" id="gameDataMove">Выбрать папку игры…</button>
+                  <p class="hint" id="gameDataMoveResult" role="status" aria-live="polite"></p>
                   <div id="storageBody"><p class="hint">Посмотри, сколько занимают Java, версии и ресурсы игры, и убери то, что не нужно ни одной сборке.</p></div>
                   <div class="row bg-row">
                     <button class="btn soft" id="storageScan">Посчитать</button>

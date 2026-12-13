@@ -229,8 +229,13 @@ const send = (channel, payload) => {
 };
 
 // Ответ всегда {ok, data} | {ok:false, error}, чтобы в интерфейс доходил чистый текст ошибки
+let movingGameData = false;
+let cancelGameDataMove = false;
+let activeInvocations = 0;
 function handle(channel, fn) {
   ipcMain.handle(channel, async (_e, ...args) => {
+    if (movingGameData && !['win:minimize', 'win:maximize', 'task:cancel'].includes(channel)) return { ok: false, error: 'Дождись завершения переноса игровых файлов' };
+    activeInvocations++;
     try {
       const data = await fn(...args);
       if (JUMP_CHANNELS.test(channel)) jumps.schedule(); // сборки изменились — список переходов на значке обновится после затишья
@@ -241,6 +246,8 @@ function handle(channel, fn) {
       // cancelled: человек сам нажал «Отменить» — интерфейс не должен ругаться красной ошибкой
       // needs2fa: Ely.by просит код двухфакторной защиты — окно входа покажет для него поле
       return { ok: false, error: e?.message || String(e), ...(e?.cancelled && { cancelled: true }), ...(e?.needs2fa && { needs2fa: true }), ...(e?.syncFailed && { syncFailed: true }) };
+    } finally {
+      activeInvocations--;
     }
   });
 }
@@ -269,7 +276,7 @@ const launches = new Map(); // id сборки → токен отмены по�
 const packUpdates = new Set();
 const modInstalls = new Set();
 const backgroundJobs = new Set();
-const hasBackgroundWork = () => !!(game.isRunning() || launches.size || tasks.size || packUpdates.size || modInstalls.size || backgroundJobs.size);
+const hasBackgroundWork = () => !!(movingGameData || game.isRunning() || launches.size || tasks.size || packUpdates.size || modInstalls.size || backgroundJobs.size);
 const lifecycle = require('./core/lifecycle').create({ isBusy: hasBackgroundWork, hide: hideToTray, quit: () => app.quit() });
 function trackBackground(job) {
   backgroundJobs.add(job);
@@ -357,6 +364,14 @@ async function applyProxy() {
   }
 }
 
+let stopReadiness = () => {};
+let stopModwatch = () => {};
+let profileReady = false;
+function startGameWatchers() {
+  stopReadiness = readiness.start({ onChange: (id) => { logger.info('Готовность модов к новой версии посчитана:', id); send('app:readiness', { id }); } });
+  stopModwatch = modwatch.start({ onChange: (id) => { logger.info('Обновления модов проверены:', id); send('app:modwatch', { id }); } });
+}
+
 app.whenReady().then(async () => {
   if (!singleLock) return; // второй экземпляр уже выходит: окно и данные принадлежат первому
   session.defaultSession.setSpellCheckerEnabled(false);
@@ -368,7 +383,14 @@ app.whenReady().then(async () => {
     updaterSession.setSpellCheckerLanguages([]);
   } catch {}
   if (!portableDir) migrateOldData(app.getPath('userData')); // у portable свои данные, из профиля Windows ничего не тянем
-  store.init(app.getPath('userData'));
+  try {
+    store.init(app.getPath('userData'));
+    profileReady = true;
+  } catch (error) {
+    dialog.showErrorBox('Femboy Launcher', String(error.message || error));
+    app.quit();
+    return;
+  }
   const initialPrivacy = require('./core/privacy-first-run');
   const hadProfile = initialPrivacy.hasProfile(path.join(app.getPath('userData'), 'launcher.json'));
   let installerPrivacy = 'absent';
@@ -410,18 +432,7 @@ app.whenReady().then(async () => {
   });
   discord.init();
   // «Пора на новую версию?»: в фоне раз в сутки считаем, сколько модов каждой сборки уже вышло под свежую версию Minecraft (core/readiness.js)
-  readiness.start({
-    onChange: (id) => {
-      logger.info('Готовность модов к новой версии посчитана:', id);
-      send('app:readiness', { id });
-    },
-  });
-  modwatch.start({
-    onChange: (id) => {
-      logger.info('Обновления модов проверены:', id);
-      send('app:modwatch', { id });
-    },
-  });
+  startGameWatchers();
   jumps.schedule(); // при старте: список переходов на значке — по тому, что есть сейчас
   try {
     trash.sweep(); // недостёртое прошлой корзины (процесс-удалитель могли прервать выключением компьютера)
@@ -431,6 +442,7 @@ app.whenReady().then(async () => {
   // Сборки с других компьютеров: забираем из облака в фоне и обновляем список
   if (store.get().settings.syncDir) {
     setTimeout(() => {
+      if (movingGameData) return;
       trackBackground(sync
         .syncAll()
         .then((r) => {
@@ -449,6 +461,7 @@ app.on('before-quit', (event) => lifecycle.beforeQuit(event));
 // Лаунчер закрывается: корзина очищается. Папки стирает отдельный процесс (окно не ждёт), а здесь только убираем хвосты стёртых сборок
 let trashRetired = false;
 app.on('will-quit', () => {
+  if (!profileReady) return;
   if (trashRetired) return;
   trashRetired = true;
   try {
@@ -505,7 +518,7 @@ handle('state:get', () => ({
   importPending: other.pendingInstanceIds(),
   achievements: achievements.list(),
   sync: sync.status(),
-  system: { totalMem: store.totalMb, dataDir: store.baseDir(), version: app.getVersion(), backgroundUrl: backgroundUrl(), discord: discord.configured(), storeNote: store.takeNote(), portable: !!portableDir, portableLegacy, logFile: logger.file(), net: net.netState() },
+  system: { totalMem: store.totalMb, dataDir: store.baseDir(), gameDataDir: store.gameBase(), version: app.getVersion(), backgroundUrl: backgroundUrl(), discord: discord.configured(), storeNote: store.takeNote(), portable: !!portableDir, portableLegacy, logFile: logger.file(), net: net.netState() },
 }));
 
 handle('power:get', () => powerState());
@@ -1009,6 +1022,58 @@ handle('packs:update', (id) => {
 });
 
 handle('storage:scan', () => storage.scan());
+handle('storage:moveGameData', async () => {
+  if (activeInvocations !== 1 || hasBackgroundWork() || cloudPublishes.size) throw new Error('Сначала дождись завершения игр и фоновых задач');
+  movingGameData = true;
+  cancelGameDataMove = false;
+  stopReadiness();
+  stopModwatch();
+  try {
+    await Promise.all([readiness.idle(), modwatch.idle()]);
+    if (cancelGameDataMove) return null;
+    if (game.isRunning() || launches.size || tasks.size || packUpdates.size || modInstalls.size || backgroundJobs.size || cloudPublishes.size || activeInvocations !== 1) throw new Error('Сначала дождись завершения игр и фоновых задач');
+    const en = store.get().settings.lang === 'en';
+    const pick = await dialog.showOpenDialog(win, { title: en ? 'Choose a folder for game files' : 'Выбери папку для игровых файлов', properties: ['openDirectory', 'createDirectory'] });
+    if (pick.canceled || !pick.filePaths[0]) return null;
+    const parent = fs.realpathSync(pick.filePaths[0]);
+    const syncDir = store.get().settings.syncDir;
+    if (syncDir) {
+      const cloud = fs.realpathSync(syncDir);
+      const rel = path.relative(cloud, parent);
+      if (!rel || (rel !== '..' && !rel.startsWith('..' + path.sep) && !path.isAbsolute(rel))) throw new Error('Выбери папку вне папки облачной синхронизации');
+    }
+    const source = store.gameBase();
+    const trashedJava = trash.list().map(({ id }) => {
+      const saved = require('./core/fsx').readJson(path.join(source, 'trash', id, 'instance.json'));
+      if (!saved.ok) throw new Error('Не удалось прочитать настройки сборки в корзине');
+      return saved.data?.javaPath;
+    });
+    const migration = require('./core/game-data-migration');
+    migration.assertJavaPaths(source, [store.get().settings.javaPath, ...instances.list().map((instance) => instance.javaPath), ...trashedJava]);
+    const answer = await dialog.showMessageBox(win, {
+      type: 'question', noLink: true,
+      title: en ? 'Move game files' : 'Перенести игровые файлы',
+      message: en ? 'Copy the game files to the selected disk?' : 'Скопировать игровые файлы на выбранный диск?',
+      detail: en ? `From: ${source}\nTo a new folder in: ${parent}\n\nInstances, worlds, Java and recovery points will be copied and checked. The old game folders remain and continue to occupy space. Do not delete the launcher profile or its other files. Keep the new disk connected.` : `Откуда: ${source}\nВ новую папку внутри: ${parent}\n\nСборки, миры, Java и точки восстановления будут скопированы и проверены. Старые игровые папки останутся и продолжат занимать место. Не удаляй папку профиля лаунчера и другие её файлы. Новый диск должен быть подключён.`,
+      buttons: en ? ['Copy', 'Cancel'] : ['Скопировать', 'Отмена'], defaultId: 1, cancelId: 1,
+    });
+    if (answer.response !== 0) return null;
+    taskProgress(en ? 'Copying and verifying game files…' : 'Копирую и проверяю игровые файлы…', null);
+    const check = () => { if (cancelGameDataMove) throw Object.assign(new Error('Перенос отменён'), { cancelled: true }); };
+    const result = await migration.prepare(source, parent, {
+      check,
+      progress: ({ files }) => taskProgress(en ? `Copying game files: ${files}…` : `Копирую игровые файлы: ${files}…`, null),
+    });
+    if (cancelGameDataMove) throw Object.assign(new Error(`Перенос отменён. Незавершённая копия осталась: ${result.target}`), { cancelled: true });
+    store.activateGameLocation({ path: result.target, id: result.id });
+    return { previous: source, current: result.target };
+  } finally {
+    movingGameData = false;
+    taskProgress(null, null);
+    startGameWatchers();
+    lifecycle.idle();
+  }
+});
 handle('storage:clean', (ids) => {
   if (hasBackgroundWork()) throw new Error('Сначала дождись завершения игр и фоновых задач');
   if (game.isRunning()) throw new Error('Сначала закрой игру — сейчас эти файлы могут использоваться');
@@ -1037,10 +1102,15 @@ handle('settings:update', async (patch) => {
   if (patch && 'uiScale' in patch) applyScale();
   return s;
 });
+handle('settings:applyWallpaper', (id) => require('./core/desktop-wallpaper').apply(id, {
+  profile: store.baseDir(),
+  assets: path.join(__dirname, 'assets', 'wallpapers'),
+}));
 
 // Проверка связи с серверами лаунчера и «Отменить» для долгих операций
 handle('net:check', () => netcheck.run(session.defaultSession, store.get().settings.proxy));
 handle('task:cancel', () => {
+  if (movingGameData) { cancelGameDataMove = true; return 1; }
   const n = tasks.size;
   tasks.forEach((t) => t.cancel());
   return n;

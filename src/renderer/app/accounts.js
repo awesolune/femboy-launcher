@@ -40,12 +40,14 @@ function renderSkinCard() {
   const preview = manualSkinPreviews.get(acc.id);
   const src = localSkinData(preview?.data) || localSkinData(acc.skin?.data) || (localDefaultPreview ||= Skins.PRESETS[0].make(Skins.PRESETS[0].model).toDataURL('image/png'));
   Skins.showSkin(skinViewer, src, preview?.model || acc.skin?.model);
-  $('#skinModel').textContent = preview || localSkinData(acc.skin?.data) ? ((preview?.model || acc.skin?.model) === 'slim' ? 'Slim' : 'Classic') : 'стандартный';
+  $('#skinModel').textContent = preview || (localSkinData(acc.skin?.data) && !acc.skin?.default) ? ((preview?.model || acc.skin?.model) === 'slim' ? 'Slim' : 'Classic') : 'стандартный';
   $('#skinNote').textContent = ely
     ? 'Скин и плащ Ely.by меняются на сайте ely.by. В игре новый скин появится сам, а здесь его можно подтянуть кнопкой «Обновить скин».'
     : offline
-      ? acc.skin
-        ? 'Скин виден тебе в игре. На серверах его увидят только там, где стоит SkinsRestorer.'
+      ? acc.skin?.default
+        ? 'Стандартный Бойкиссер виден тебе в игре. Для первого подключения скина нужен интернет; на серверах его видимость другим игрокам зависит от сервера.'
+        : acc.skin
+        ? 'Скин виден тебе в игре. На серверах его видимость другим игрокам зависит от сервера.'
         : 'Сейчас стандартный скин. Нарисуй свой, загрузи PNG или возьми скин по нику ♡'
       : 'Скин и плащи загружаются по кнопке. До загрузки показан локальный скин или пример.';
   $('#skinActions').innerHTML = ely
@@ -53,7 +55,7 @@ function renderSkinCard() {
        <button class="btn soft" data-skin="elysync">Обновить скин</button>`
     : `<button class="btn primary" data-skin="edit">🎨 Редактор</button>
        <button class="btn soft" data-skin="upload">Загрузить PNG</button>
-       ${offline && acc.skin ? '<button class="btn ghost danger" data-skin="reset">Сбросить</button>' : ''}
+       ${offline && acc.skin && !acc.skin.default ? '<button class="btn ghost danger" data-skin="reset">Сбросить</button>' : ''}
        ${offline ? '' : '<button class="btn soft" data-skin="msload">Загрузить скин</button><button class="btn soft" data-skin="capes">Загрузить плащи</button><div class="capes" id="capes"></div>'}`;
 }
 

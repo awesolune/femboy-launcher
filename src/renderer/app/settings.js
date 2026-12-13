@@ -80,10 +80,13 @@ function renderSettings() {
   $('.swatch-custom').style.background = s.accent === 'custom' ? s.accentColor : '';
   $$('#accentSwatches button').forEach((b) => b.classList.toggle('on', b.dataset.accent === s.accent));
   $('#dataDir').textContent = state.system.dataDir || '';
+  $('#gameDataPath').textContent = state.system.gameDataDir || state.system.dataDir || '';
   // Portable: данные рядом с программой, а если там уже были сборки в профиле Windows, говорим, как их перенести
   const pn = $('#portableNote');
   pn.hidden = !state.system.portable && !state.system.portableLegacy;
-  pn.textContent = state.system.portable
+  pn.textContent = state.system.portable && state.system.gameDataDir && state.system.gameDataDir !== state.system.dataDir
+    ? (s.lang === 'en' ? 'Portable: launcher settings stay next to the executable; game files are on the selected disk. Keep that disk connected.' : 'Portable: настройки остаются рядом с программой, а игровые файлы — на выбранном диске. Диск должен быть подключён.')
+    : state.system.portable
     ? 'Portable: сборки, миры, Java и настройки лежат рядом с программой, в папке data. Папку целиком можно унести на другой компьютер.'
     : state.system.portableLegacy
       ? 'Это portable-версия, но данные остались в профиле Windows: там уже были твои сборки. Чтобы хранить их рядом с программой, закрой лаунчер, создай рядом с exe папку data и перенеси в неё содержимое папки лаунчера.'
@@ -157,6 +160,23 @@ $('#proxy').onchange = async (e) => {
   if (state.settings.proxy === value) toast(value ? 'Прокси сохранён — проверь связь кнопкой ниже ✧' : 'Прокси убран — лаунчер ходит в сеть как Windows ✧');
 };
 $('#netCheck').onclick = () => openNetCheck();
+$('#desktopWallpapers').addEventListener('click', async (event) => {
+  const button = event.target.closest('[data-wallpaper]');
+  if (!button) return;
+  const buttons = $$('#desktopWallpapers button');
+  const status = $('#wallpaperResult');
+  const en = state.settings.lang === 'en';
+  buttons.forEach((b) => (b.disabled = true));
+  status.textContent = en ? 'Applying wallpaper…' : 'Устанавливаю обои…';
+  try {
+    await call('settings:applyWallpaper', button.dataset.wallpaper);
+    status.textContent = en ? 'Desktop wallpaper updated ♡' : 'Обои рабочего стола установлены ♡';
+    toast(status.textContent);
+  } catch (error) {
+    status.textContent = error.message;
+    toast(error.message, 'err');
+  } finally { buttons.forEach((b) => (b.disabled = false)); }
+});
 $('#netDot').onclick = () => openNetCheck();
 
 /* ---------- проверка связи ---------- */
@@ -325,6 +345,28 @@ $('#openLog').onclick = () => call('app:openLog').catch((err) => toast(err.messa
 
 /* ---------- место на диске ---------- */
 let storageCats = [];
+$('#gameDataMove').onclick = async () => {
+  const btn = $('#gameDataMove');
+  const result = $('#gameDataMoveResult');
+  const en = state.settings.lang === 'en';
+  btn.disabled = true;
+  result.textContent = en ? 'Preparing to choose a folder…' : 'Готовлю выбор папки…';
+  try {
+    const moved = await call('storage:moveGameData');
+    if (!moved) { result.textContent = ''; return; }
+    state.system.gameDataDir = moved.current;
+    $('#gameDataPath').textContent = moved.current;
+    result.textContent = en
+      ? `Copied and checked. Old minecraft, instances, java, snapshots and trash folders (if present) remain inside ${moved.previous}. Check your instances and worlds before removing those old folders. Do not delete the launcher profile or its other files.`
+      : `Скопировано и проверено. Старые папки minecraft, instances, java, snapshots и trash (если есть) остались внутри ${moved.previous}. Проверь сборки и миры перед удалением этих старых папок. Не удаляй папку профиля лаунчера и другие её файлы.`;
+    toast(en ? 'Game folder changed' : 'Папка игры изменена ♡');
+  } catch (error) {
+    result.textContent = error.message;
+    toast(error.message, error.cancelled ? 'ok' : 'err');
+  } finally {
+    btn.disabled = false;
+  }
+};
 async function scanStorage() {
   const body = $('#storageBody');
   const btn = $('#storageScan');

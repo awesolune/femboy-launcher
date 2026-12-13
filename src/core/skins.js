@@ -5,6 +5,19 @@ const crypto = require('crypto');
 const store = require('./store');
 const { getJson, netFetch } = require('./net');
 
+const DEFAULT_SKIN = path.join(__dirname, '..', 'assets', 'skins', 'boykisser.png');
+let bundled = null;
+function effective(acc) {
+  if (acc?.skin) return { file: path.join(store.paths().skins, acc.skin.file), model: acc.skin.model, hash: acc.skin.hash, default: false };
+  if (acc?.type !== 'offline') return null;
+  if (!bundled) {
+    const bytes = fs.readFileSync(DEFAULT_SKIN);
+    validate(bytes);
+    bundled = { file: DEFAULT_SKIN, model: 'classic', hash: crypto.createHash('sha256').update(bytes).digest('hex'), default: true };
+  }
+  return bundled;
+}
+
 // Читаем размер из заголовка PNG (IHDR), чтобы не тащить библиотеку картинок
 function pngSize(buf) {
   const sig = '89504e470d0a1a0a';
@@ -64,9 +77,10 @@ function reset(accountId) {
 }
 
 function read(acc) {
-  if (!acc.skin) return null;
   try {
-    return { data: toDataUrl(fs.readFileSync(path.join(store.paths().skins, acc.skin.file))), model: acc.skin.model };
+    const skin = effective(acc);
+    if (!skin) return null;
+    return { data: toDataUrl(fs.readFileSync(skin.file)), model: skin.model, ...(skin.default ? { default: true } : {}) };
   } catch {
     return null;
   }
@@ -117,4 +131,4 @@ async function fromEly(name) {
   return { data: toDataUrl(await fetchPng(t.SKIN.url)), model: t.SKIN.metadata?.model === 'slim' ? 'slim' : 'classic' };
 }
 
-module.exports = { save, reset, read, fromName, fromEly, put, drop };
+module.exports = { save, reset, read, fromName, fromEly, put, drop, effective };

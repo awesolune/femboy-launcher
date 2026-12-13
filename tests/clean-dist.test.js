@@ -203,12 +203,15 @@ test('настоящий проект: скрипт на месте, release.bat
   assert.ok(fs.existsSync(path.join(REAL, 'build', 'clean-dist.js')));
   const bat = fs.readFileSync(path.join(REAL, 'release.bat'), 'utf8');
   const publish = bat.indexOf('publish-yandex.ps1');
+  const google = bat.indexOf('node build\\publish-google-drive.js dist-release');
   const cleanAt = bat.indexOf('build\\clean-dist.js');
   const s3 = bat.indexOf('publish-s3.ps1 -Out');
-  assert.ok(s3 >= 0 && s3 < publish, 'основной S3 публикуется перед резервным Диском');
+  assert.ok(s3 >= 0 && s3 < google && google < publish, 'основной S3 публикуется перед резервными Дисками');
   assert.ok(bat.indexOf('publish-s3.ps1 -Check') < bat.indexOf('node build\\release-build.js'), 'доступ S3 проверяется до сборки');
   assert.ok(publish >= 0 && cleanAt > publish, 'порядок: выкладка → чистка');
-  assert.match(bat.slice(publish, bat.indexOf('\n', publish)), /\|\| \(pause & exit \/b 1\)/, 'неудачная выкладка выходит из скрипта до чистки');
+  assert.match(bat.slice(google, bat.indexOf('\n', google)), /\|\| echo WARNING:/, 'сбой резервного Google Диска не отменяет основной выпуск');
+  assert.match(bat.slice(0, publish), /if "%FL_PUBLISH_LEGACY_YANDEX%"=="1" \(\s*$/m, 'старый резерв Яндекса включается только явно');
+  assert.match(bat.slice(publish, bat.indexOf('\n', publish)), /\|\| echo WARNING:/, 'сбой старого резерва не отменяет основной выпуск');
   const line = bat.slice(cleanAt, bat.indexOf('\n', cleanAt));
   assert.match(line, /^build\\clean-dist\.js dist-release \|\| echo /, 'чистится папка, куда собирает electron-builder; сбой только пишется в окно');
   assert.ok(!/exit|pause/.test(line), 'чистка не останавливает выпуск и не ждёт клавишу');

@@ -10,7 +10,7 @@ const fsx = require('./fsx');
 
 const ID = /^[\w-]+$/;
 const GONE = /^trash-gone-\d+$/; // корзина, переименованная при закрытии лаунчера и ещё не стёртая до конца
-const root = () => path.join(store.baseDir(), 'trash');
+const root = () => path.join(store.gameBase(), 'trash');
 const dirOf = (id) => path.join(root(), id);
 const markOf = (id) => path.join(root(), `${id}.json`); // { deletedAt }: когда сборку удалили
 const valid = (id) => typeof id === 'string' && ID.test(id);
@@ -129,8 +129,8 @@ function retire(deleter = startDeleter) {
   if (!entries.length) return null;
   unlinkShared(root());
   let stamp = Date.now();
-  while (fs.existsSync(path.join(store.baseDir(), `trash-gone-${stamp}`))) stamp++;
-  const moved = path.join(store.baseDir(), `trash-gone-${stamp}`);
+  while (fs.existsSync(path.join(store.gameBase(), `trash-gone-${stamp}`))) stamp++;
+  const moved = path.join(store.gameBase(), `trash-gone-${stamp}`);
   fs.renameSync(root(), moved);
   deleter(moved);
   return moved;
@@ -141,11 +141,11 @@ function retire(deleter = startDeleter) {
 function sweep(deleter = startDeleter) {
   let names;
   try {
-    names = fs.readdirSync(store.baseDir());
+    names = fs.readdirSync(store.gameBase());
   } catch {
     return [];
   }
-  const left = names.filter((n) => GONE.test(n)).map((n) => path.join(store.baseDir(), n));
+  const left = names.filter((n) => GONE.test(n)).map((n) => path.join(store.gameBase(), n));
   left.forEach((folder) => deleter(folder));
   return left;
 }

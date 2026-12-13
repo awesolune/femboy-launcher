@@ -173,7 +173,7 @@ async function scan() {
 
 // Удаляем неиспользуемое по выбранным категориям. План строим заново прямо перед удалением
 async function clean(ids) {
-  const base = path.resolve(store.baseDir()) + path.sep;
+  const base = path.resolve(store.gameBase()) + path.sep;
   let freed = 0;
   for (const c of await plan()) {
     if (!ids.includes(c.id)) continue;

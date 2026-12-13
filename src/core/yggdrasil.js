@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const store = require('./store');
+const skins = require('./skins');
 const { download, throwIfCancelled } = require('./net');
 const fsx = require('./fsx');
 
@@ -17,6 +18,7 @@ let injectorDownload = null;
 
 let server = null;
 let baseUrl = null;
+let starting = null;
 let keys = null;
 let requestLog = () => {};
 
@@ -46,14 +48,15 @@ function offlineAccounts() {
 }
 
 function skinFile(acc) {
-  return acc.skin ? path.join(store.paths().skins, acc.skin.file) : null;
+  return skins.effective(acc)?.file || null;
 }
 
 function profileOf(acc, signed) {
   const textures = {};
-  if (acc.skin && fs.existsSync(skinFile(acc))) {
-    textures.SKIN = { url: `${baseUrl}/textures/${acc.skin.hash}` };
-    if (acc.skin.model === 'slim') textures.SKIN.metadata = { model: 'slim' };
+  const skin = skins.effective(acc);
+  if (skin && fs.existsSync(skin.file)) {
+    textures.SKIN = { url: `${baseUrl}/textures/${skin.hash}` };
+    if (skin.model === 'slim') textures.SKIN.metadata = { model: 'slim' };
   }
   const value = Buffer.from(
     JSON.stringify({ timestamp: Date.now(), profileId: undash(acc.uuid), profileName: acc.name, textures })
@@ -113,7 +116,7 @@ async function handle(req, res) {
   }
 
   if ((m = /^\/textures\/([0-9a-f]{64})$/.exec(p))) {
-    const acc = offlineAccounts().find((a) => a.skin?.hash === m[1]);
+    const acc = offlineAccounts().find((a) => skins.effective(a)?.hash === m[1]);
     const file = acc && skinFile(acc);
     return file && fs.existsSync(file) ? send(res, 200, fs.readFileSync(file), 'image/png') : send(res, 404, { error: 'Not Found' });
   }
@@ -145,12 +148,26 @@ async function handle(req, res) {
 }
 
 async function start() {
-  if (server) return baseUrl;
-  loadKeys();
-  server = http.createServer((req, res) => handle(req, res).catch(() => send(res, 500, { error: 'Internal' })));
-  await new Promise((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve));
-  baseUrl = `http://127.0.0.1:${server.address().port}`;
-  return baseUrl;
+  if (baseUrl) return baseUrl;
+  if (starting) return starting;
+  starting = (async () => {
+    loadKeys();
+    const candidate = http.createServer((req, res) => handle(req, res).catch(() => send(res, 500, { error: 'Internal' })));
+    await new Promise((resolve, reject) => candidate.once('error', reject).listen(0, '127.0.0.1', resolve));
+    server = candidate;
+    baseUrl = `http://127.0.0.1:${candidate.address().port}`;
+    return baseUrl;
+  })();
+  try { return await starting; } finally { starting = null; }
+}
+
+async function stop() {
+  if (starting) await starting;
+  if (!server) return;
+  const active = server;
+  server = null;
+  baseUrl = null;
+  await new Promise((resolve, reject) => active.close((error) => error ? reject(error) : resolve()));
 }
 
 function verifiedInjector(file) {
@@ -189,7 +206,9 @@ async function ensureInjector(log = () => {}) {
 
 // JVM-аргументы, подключающие скины оффлайн-аккаунта
 async function jvmArgs(log, debug) {
-  const [jar, url] = await Promise.all([ensureInjector(log), start()]);
+  // Do not start a local server if the injector is unavailable (e.g. first launch offline).
+  const jar = await ensureInjector(log);
+  const url = await start();
   if (debug) requestLog = debug;
   const prefetched = Buffer.from(JSON.stringify(metadata())).toString('base64');
   return [
@@ -200,4 +219,4 @@ async function jvmArgs(log, debug) {
   ];
 }
 
-module.exports = { jvmArgs, start, ensureInjector };
+module.exports = { jvmArgs, start, stop, ensureInjector };
