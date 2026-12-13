@@ -1,6 +1,9 @@
 ---
 import '../styles/global.css';
 import '../styles/first-look.css';
+import '../styles/season.css';
+import SeasonLights from '../components/SeasonLights.astro';
+import winterSeason from '../config/winter-season.json';
 import site from '../config/site.json';
 
 interface Props {
@@ -39,15 +42,21 @@ const canonical = Astro.site && !noindex ? new URL(Astro.url.pathname, Astro.sit
     <meta name="theme-color" content="#fdeef4" id="theme-color" />
 
     <!-- Тема ставится до отрисовки, чтобы не мигала: сохранённый выбор, иначе тема системы -->
-    <script is:inline>
+    <script is:inline define:vars={{ winterSeason }}>
       (function () {
         var t = null;
         try { t = localStorage.getItem('fl-site-theme'); } catch (e) {}
         if (t !== 'sakura' && t !== 'midnight') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'midnight' : 'sakura';
         var r = document.documentElement;
         r.dataset.theme = t;
+        var now = Date.now();
+        if (winterSeason.enabled && now >= Date.parse(winterSeason.startsAt) && now < Date.parse(winterSeason.endsAt)) {
+          r.dataset.season = now < Date.parse(winterSeason.festiveUntil) ? 'holiday' : 'winter';
+        }
         r.style.colorScheme = t === 'midnight' ? 'dark' : 'light';
-        document.getElementById('theme-color').setAttribute('content', t === 'midnight' ? '#0b0e1f' : '#fdeef4');
+        document.getElementById('theme-color').setAttribute('content', r.dataset.season
+          ? (t === 'midnight' ? '#172038' : '#fff9fc')
+          : (t === 'midnight' ? '#0b0e1f' : '#fdeef4'));
       })();
     </script>
 
@@ -74,6 +83,7 @@ const canonical = Astro.site && !noindex ? new URL(Astro.url.pathname, Astro.sit
   </head>
   <body>
     <a class="skip" href="#main">К содержимому</a>
+    <SeasonLights />
     <slot />
   </body>
 </html>

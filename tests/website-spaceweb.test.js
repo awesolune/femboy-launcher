@@ -65,6 +65,33 @@ test('SpaceWeb preview is isolated, noindex, and keeps download metadata and sou
   assert.deepEqual(fs.readFileSync(path.join(f.out, 'index.html')), before);
   const production = plan(f.root, { preview: false, previewHost: 'site.fixture.test' });
   assert(!production.files.find(f => f.name === 'index.html').body.includes('noindex'));
+  const previewAccess = p.files.find(file => file.name === '.htaccess').body.toString();
+  const productionAccess = production.files.find(file => file.name === '.htaccess').body.toString();
+  assert.doesNotMatch(previewAccess, /Require all denied/);
+  assert.match(productionAccess, /REMOTE_ADDR.*-ipmatch '173\.245\.48\.0\/20'/);
+  assert.match(productionAccess, /-ipmatch '2606:4700::\/32'/);
+  assert.match(productionAccess, /acme-challenge\|pki-validation/);
+  assert.match(productionAccess, /Require all denied/);
+});
+
+test('SpaceWeb replaces only image URLs whose built bytes match the CDN manifest', () => {
+  const { useWebsiteImageCdn } = require('../build/website-image-cdn');
+  const file = (name, body) => ({ name, body: Buffer.from(body), sha256: digest(Buffer.from(body)) });
+  const approved = file('assets/screenshot.webp', 'original image');
+  const changed = file('assets/icon.png', 'updated image');
+  const html = file('index.html', '<img src="/assets/screenshot.webp" srcset="/assets/screenshot.webp 1x, /assets/icon.png 2x"><img src="https://other.example/assets/screenshot.webp">');
+  const css = file('assets/style.css', 'div { background-image: url(/assets/screenshot.webp); }');
+  const webmanifest = file('site.webmanifest', '{"icons":[{"src":"assets/screenshot.webp?v=2"},{"src":"assets/icon.png"}]}');
+  const manifest = {
+    [approved.name]: { key: 'femboy-1.webp', sha256: approved.sha256 },
+    [changed.name]: { key: 'femboy-2.png', sha256: digest(Buffer.from('original icon')) },
+  };
+  const cdn = 'https://storage.yandexcloud.net/qboost-femboy-public-images/femboy-1.webp';
+  useWebsiteImageCdn([approved, changed, html, css, webmanifest], digest, manifest);
+  assert.equal(html.body.toString(), `<img src="${cdn}" srcset="${cdn} 1x, /assets/icon.png 2x"><img src="https://other.example/assets/screenshot.webp">`);
+  assert.equal(css.body.toString(), `div { background-image: url(${cdn}); }`);
+  assert.equal(webmanifest.body.toString(), `{"icons":[{"src":"${cdn}?v=2"},{"src":"assets/icon.png"}]}`);
+  for (const output of [html, css, webmanifest]) assert.equal(output.sha256, digest(output.body));
 });
 test('SpaceWeb rejects non-public files, wrong version and production noindex', (t) => {
   const f = fixture(t);
@@ -201,4 +228,34 @@ test('only the reviewed ad collector PHP is allowed and must match its source', 
   fs.unlinkSync(path.join(out,'other.php'));
   fs.writeFileSync(path.join(out,'ad-impression.php'),'<?php echo "changed";');
   assert.throws(()=>plan(root),/Non-public/);
+});
+
+
+test('public verification permits only exact Cloudflare insertions and detects changed pages', () => {
+  const { publicHtmlMatches, templates } = require('../build/cloudflare-html');
+  const original = '<html><body>expected</body></html>';
+  const scripts = templates.map(s => s.replaceAll('RAYID','abcdef0123456789').replaceAll('TIMESTAMP','MTIzNA==').replaceAll('TOKEN','abcdef'));
+  const response = original.replace('</body>', scripts.join('\n') + '\n</body>');
+  assert(publicHtmlMatches(original, original));
+  assert(publicHtmlMatches(response, original));
+  assert(!publicHtmlMatches(response.replace('expected','altered'), original));
+  assert(!publicHtmlMatches(response.replace('appendChild(a)', 'appendChild(b)'), original));
+  assert(!publicHtmlMatches(response.replace('</body>', '<script>evil()</script></body>'), original));
+  assert(!publicHtmlMatches(response.replace('expected', 'expected' + scripts[0]), original));
+});
+
+
+test('public verification retries network failures but rejects changed HTML', async () => {
+  const { verifyPublic } = require('../build/publish-spaceweb');
+  const body = Buffer.from('<html><body>expected</body></html>');
+  const p = { id: 'test', preview: false, files: [{ name: 'index.html', body }] };
+  const originalFetch = global.fetch; let calls = 0;
+  try {
+    global.fetch = async () => { if (++calls < 3) throw new Error('network timeout'); return { status: 200, text: async () => body.toString() }; };
+    await verifyPublic(p); assert.equal(calls, 3);
+    calls = 0; global.fetch = async () => { calls++; return { status: 200, text: async () => 'changed' }; };
+    await assert.rejects(verifyPublic(p), /Public website verification failed/); assert.equal(calls, 1);
+    calls = 0; global.fetch = async () => { calls++; throw new Error('network timeout'); };
+    await assert.rejects(verifyPublic(p), /network timeout/); assert.equal(calls, 3);
+  } finally { global.fetch = originalFetch; }
 });

@@ -55,7 +55,16 @@ test('публикация без локальной конфигурации о
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fl-hosting-run-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   fs.mkdirSync(path.join(dir, 'build'));
-  for (const name of ['publish-spaceweb.js', 'spaceweb-recovery.js']) fs.copyFileSync(path.join(BUILD, name), path.join(dir, 'build', name));
+  for (const name of [
+    'publish-spaceweb.js',
+    'spaceweb-recovery.js',
+    'cloudflare-html.js',
+    'spaceweb-origin-access.js',
+    'website-image-cdn.js',
+    'website-image-cdn.json',
+  ]) {
+    fs.copyFileSync(path.join(BUILD, name), path.join(dir, 'build', name));
+  }
   const env = { ...process.env };
   delete env.SW_FTP_USER;
   delete env.SW_FTP_PASSWORD;

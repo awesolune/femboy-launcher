@@ -1,0 +1,176 @@
+
+html[data-season][data-theme='midnight'] {
+  --bg:#13192d; --surface:#1c233b; --surface-2:#242c49; --border:#343e5c;
+  --text:#f4f3ff; --muted:#c0c6e1; --ink:#c8b9ff;
+  --accent:#aa97ee; --btn-a:#d4c3ff; --btn-b:#bba5f7; --btn-text:#21173e;
+  --chip:#30294d; --chip-text:#e7dcff; --glass:#172038; --glass-strong:#222a43;
+  --stroke:#343f5c; --shot-border:#8390bd;
+  --winter-scrim:#11182fcf; --winter-edge:#171c35; --caption:#1b2440ee;
+}
+html[data-season][data-theme='sakura'] {
+  --bg:#f4f1f8; --surface:#fffcff; --surface-2:#f0e9fa; --border:#ddd4eb;
+  --text:#2b2443; --muted:#514664; --ink:#683e91;
+  --accent:#a77ac5; --btn-a:#8051a8; --btn-b:#683a94; --btn-text:#fff;
+  --chip:#eee1fb; --chip-text:#562c80; --glass:#fff9fc; --glass-strong:#fcf7ff;
+  --stroke:#ded3ea; --shot-border:#fbf6ff;
+  --winter-scrim:#fbf2f8d9; --winter-edge:#eee4f3; --caption:#fff8fcec;
+}
+html[data-season] { --wrap:1240px; --gutter:clamp(20px,5vw,50px); }
+html[data-season] body { background:var(--bg); }
+html[data-season] .site-header { padding:0; background:var(--glass); border-bottom:1px solid var(--stroke); }
+html[data-season] .site-header .bar { min-height:70px; padding:0; background:none; border:0; box-shadow:none; backdrop-filter:none; border-radius:0; gap:20px; }
+html[data-season] .site-header .nav { margin-inline:auto; }
+html[data-season] .site-header .nav a[aria-current] { color:var(--ink); background:var(--chip); }
+html[data-season] .site-header .icon-btn { border-radius:12px; }
+html[data-season] .hero { min-height:620px; padding:48px 0 124px; overflow:clip; isolation:isolate; background:var(--winter-edge); }
+html[data-season] .winter-art { position:absolute; inset:0; z-index:-1; pointer-events:none; background-position:center; background-size:cover; image-rendering:pixelated; }
+html[data-season] .winter-art::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,var(--winter-scrim),transparent 72%),linear-gradient(0deg,var(--bg),transparent 13%); }
+html[data-season] .hero-grid { grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr); align-items:center; gap:48px; }
+html[data-season] .hero-copy { padding:24px 0 0; gap:19px; }
+html[data-season] .hero h1 { gap:12px; }
+html[data-season] .hero .wordmark { font-size:clamp(1.16rem,1.8vw,1.42rem); }
+html[data-season] .hero .tagline { display:block; font-size:clamp(2.5rem,4.4vw,4.125rem); line-height:1.13; letter-spacing:-.06em; text-wrap:initial; }
+html[data-season] .hero .tagline em { color:var(--ink); font-style:normal; }
+html[data-season] .hero-eyebrow { color:var(--muted); font-size:.83rem; }
+html[data-season] .hero-eyebrow .eyebrow-line { background:var(--ink); width:18px; }
+html[data-season] .hero-lead { color:var(--text); font-size:1.06rem; max-width:32rem; line-height:1.56; }
+html[data-season] .hero-cta { align-items:center; gap:12px 19px; }
+html[data-season] .hero-cta .btn { border-radius:14px; min-height:54px; }
+html[data-season] .hero-secondary { color:var(--text); }
+html[data-season] .hero-meta { gap:8px 14px; }
+html[data-season] .hero-meta li { color:var(--text); white-space:nowrap; }
+html[data-season] .hero-version { color:var(--text); margin-top:-7px; }
+html[data-season] .hero-shot { --cw:clamp(105px,11vw,148px); --ch:calc(var(--cw) * 1.1456); --P:calc(var(--cw) * .68); padding-top:var(--P); }
+html[data-season] .hero-shot .frame { position:relative; transform:none; border:2px solid var(--shot-border); border-radius:19px; box-shadow:0 12px 37px #10142c66; }
+html[data-season] .hero-shot .frame img { width:100%; }
+html[data-season] .hero-shot .peek { top:0; right:12%; z-index:2; height:auto; filter: drop-shadow(0 3px 4px #17112636); }
+html[data-season] .hero-shot .paws { display:none; }
+html[data-season] .hero-shot .winter-cat { width:100%; height:auto; overflow:visible; }
+html[data-season] .hero-caption { margin:12px 0 0; padding:5px 6px 5px 12px; min-height:45px; border:1px solid var(--stroke); border-radius:14px; background:var(--caption); color:var(--text); }
+html[data-season] .hero-themes { border:0; padding:0; border-radius:9px; background:none; }
+html[data-season] .hero .hero-themes button { color:var(--text); }
+html[data-season] .hero .hero-themes button[aria-pressed='true'] { color:var(--chip-text); }
+html[data-season] .home-explore.section { padding-top:17px; padding-bottom:40px; }
+html[data-season] .home-explore-grid { display:grid; gap:18px; grid-template-columns:repeat(3,minmax(0,1fr)); }
+html[data-season] .home-explore-grid article { background:var(--surface); background-image:linear-gradient(180deg,var(--surface-2),transparent 56%); border-color:var(--border); }
+html[data-season] .home-explore-grid .explore-icon { background:var(--chip); color:var(--ink); }
+html[data-season] .overview.section { padding-top:38px; }
+html[data-season] .site-footer { background:var(--surface); }
+@media (max-width:960px) {
+  html[data-season] .site-header .nav { margin:0; }
+}
+@media (max-width:900px) {
+  html[data-season] .hero { padding:34px 0 110px; min-height:0; }
+  html[data-season] .hero-grid { grid-template-columns:minmax(0,1fr); gap:7px; max-width:620px; }
+  html[data-season] .winter-art::after { background:linear-gradient(180deg,var(--winter-scrim) 0%,var(--winter-scrim) 33%,transparent 78%),linear-gradient(0deg,var(--bg),transparent 12%); }
+  html[data-season] .hero-copy { padding:0; gap:15px; }
+  html[data-season] .hero-shot { max-width:100%; --cw:115px; --P:65px; }
+  html[data-season] .hero-cta { align-items:start; }
+  html[data-season] .hero .tagline { font-size:clamp(2.15rem,8.8vw,3.8rem); }
+  html[data-season] .hero-meta li { font-size:.78rem; }
+  html[data-season] .home-explore-grid { grid-template-columns:1fr; gap:12px; }
+}
+@media (max-width:540px) {
+  html[data-season] .site-header .bar { min-height:61px; gap:7px; }
+  html[data-season] .site-header .header-actions { gap:5px; }
+  html[data-season] .site-header .brand { gap:6px; }
+  html[data-season] .site-header .brand img { width:32px; height:32px; }
+  html[data-season] .site-header .brand-name { font-size:1.15rem; }
+  html[data-season] .site-header .icon-btn { width:39px; height:42px; }
+  html[data-season] .site-header .language-switch { font-size:.77rem; }
+  html[data-season] .hero { padding-top:26px; padding-bottom:94px; }
+  html[data-season] .hero h1 { gap:8px; }
+  html[data-season] .hero-cta { display:grid; gap:1px; }
+  html[data-season] .hero-cta .btn { min-height:49px; justify-content:center; }
+  html[data-season] .hero-secondary { min-height:38px; }
+  html[data-season] .hero-lead { font-size:.95rem; line-height:1.48; }
+  html[data-season] .hero-meta { gap:5px 9px; }
+  html[data-season] .hero-meta li { font-size:.69rem; }
+  html[data-season] .hero-meta li svg { width:12px; }
+  html[data-season] .hero-version { font-size:.74rem; }
+  html[data-season] .hero-shot { --cw:98px; --P:52px; }
+  html[data-season] .hero-shot .frame { border-radius:13px; }
+  html[data-season] .hero-caption { margin-top:8px; justify-content:space-between; gap:2px; padding-left:8px; }
+  html[data-season] .hero-caption > span { font-size:.67rem; }
+  html[data-season] .hero .hero-themes button { font-size:.68rem; min-height:36px; padding-inline:6px; }
+  html[data-season] .hero .hero-themes button svg { width:13px; height:13px; }
+}
+@media (max-width:360px) {
+  html[data-season] .hero-caption { justify-content:center; }
+  html[data-season] .hero-caption > span { display:none; }
+}
+html[data-season] .hero-shot .winter-cat .cat-body { display:none; }
+html[data-season] .hero-shot .peek { top:0; right:22%; }
+@media (min-width:901px) { html[data-season] .winter-art { background-size:100% 100%; } html[data-season] .hero .tagline { font-size:clamp(2.45rem,3.8vw,3.55rem); } }
+@media (max-width:540px) { html[data-season] .hero-shot .peek { right:15%; } }
+
+html[data-season="holiday"][data-theme='midnight'] {
+  --bg:#15192d; --winter-edge:#292341; --winter-scrim:#161a30dd;
+  --holiday-gold:#ffda92; --holiday-berry:#ffd1e1; --holiday-green:#bcecdc;
+  --holiday-card:#31273e; --holiday-trim:#82614b; --accent:#dec2ff;
+  --ink:#d7c5ff; --btn-a:#f9d1f6; --btn-b:#d3aff0; --btn-text:#321d44;
+}
+html[data-season="holiday"][data-theme='sakura'] {
+  --bg:#faf2f5; --winter-edge:#f5e1ec; --winter-scrim:#fff0f3db;
+  --holiday-gold:#744c20; --holiday-berry:#962b5c; --holiday-green:#28655e;
+  --holiday-card:#f8e6ed; --holiday-trim:#e7bec8; --accent:#c2709c;
+  --ink:#8f2d60; --btn-a:#a53768; --btn-b:#872653; --btn-text:#fff;
+}
+html[data-season="holiday"] .site-header { border-bottom-color:var(--holiday-trim); }
+html[data-season="holiday"] .hero .wordmark { color:var(--holiday-berry); }
+html[data-season="holiday"] .hero .eyebrow-line { background:var(--holiday-gold); }
+html[data-season="holiday"] .hero-caption { border-color:var(--holiday-trim); }
+html[data-season="holiday"] .holiday-lights { position:absolute; top:0; right:0; z-index:-1; width:min(100%,760px); height:95px; pointer-events:none; }
+html[data-season="holiday"] .holiday-lights .cord { color:var(--holiday-trim); opacity:.78; }
+html[data-season="holiday"] .holiday-lights .spark { filter:drop-shadow(0 0 5px #ffae426b); }
+html[data-season="holiday"] .home-explore-grid article { background-image:linear-gradient(180deg,var(--holiday-card),transparent 72%); }
+html[data-season="holiday"] .home-explore-grid article:nth-child(1) .explore-icon { color:var(--holiday-gold); }
+html[data-season="holiday"] .home-explore-grid article:nth-child(2) .explore-icon { color:var(--holiday-berry); }
+html[data-season="holiday"] .home-explore-grid article:nth-child(3) .explore-icon { color:var(--holiday-green); }
+@media (min-width:1100px) {
+  html[data-season="holiday"] .hero-grid { padding-right:74px; }
+  html[data-season="holiday"] .hero { padding-bottom:145px; }
+  html[data-season="holiday"] .hero-shot .peek { right:15%; }
+}
+@media (max-width:900px) {
+  html[data-season="holiday"] .hero { padding-bottom:174px; }
+  html[data-season="holiday"] .holiday-lights { width:min(73%,530px); height:58px; }
+}
+@media (max-width:540px) {
+  html[data-season="holiday"] .hero { padding-top:31px; padding-bottom:154px; }
+  html[data-season="holiday"] .holiday-lights { width:82%; height:43px; }
+  html[data-season="holiday"] .holiday-lights .cord { opacity:.63; }
+}
+
+
+.winter-art, .holiday-lights, .winter-scarf, .winter-hat { display: none; }
+:root[data-season] .winter-art, :root[data-season] .winter-scarf { display: block; }
+:root[data-season="holiday"] .winter-hat, :root[data-season="holiday"] .holiday-lights { display: block; }
+:root[data-season] .hero-land, :root[data-season] .petals { display: none; }
+:root[data-season] .inner-page { position: relative; isolation: isolate; }
+:root[data-season] .inner-page::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 400px;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 86% 0%, var(--winter-edge), transparent 72%);
+  z-index: -1;
+}
+:root[data-season="holiday"] .page-intro .section-kicker { color: var(--holiday-berry); }
+:root[data-season="holiday"] .holiday-lights {
+  top: 71px;
+  z-index: 1;
+}
+@media (max-width: 540px) {
+  :root[data-season="holiday"] .holiday-lights { top: 62px; }
+}
+
+:root[data-season="winter"][data-theme="midnight"] .winter-art { background-image: url('../assets/season/winter-midnight.webp'); }
+@media (max-width: 900px) { :root[data-season="winter"][data-theme="midnight"] .winter-art { background-image: url('../assets/season/winter-midnight-mobile.webp'); } }
+:root[data-season="winter"][data-theme="sakura"] .winter-art { background-image: url('../assets/season/winter-sakura.webp'); }
+@media (max-width: 900px) { :root[data-season="winter"][data-theme="sakura"] .winter-art { background-image: url('../assets/season/winter-sakura-mobile.webp'); } }
+:root[data-season="holiday"][data-theme="midnight"] .winter-art { background-image: url('../assets/season/holiday-midnight.webp'); }
+@media (max-width: 900px) { :root[data-season="holiday"][data-theme="midnight"] .winter-art { background-image: url('../assets/season/holiday-midnight-mobile.webp'); } }
+:root[data-season="holiday"][data-theme="sakura"] .winter-art { background-image: url('../assets/season/holiday-sakura.webp'); }
+@media (max-width: 900px) { :root[data-season="holiday"][data-theme="sakura"] .winter-art { background-image: url('../assets/season/holiday-sakura-mobile.webp'); } }

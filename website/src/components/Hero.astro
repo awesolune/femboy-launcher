@@ -22,6 +22,7 @@ const petals = Array.from({ length: 9 }, (_, i) => ({
 ---
 
 <section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="winter-art" aria-hidden="true"></div>
   <div class="petals" aria-hidden="true">
     {petals.map((p) => <span class="petal" style={`--x:${p.x};--s:${p.s};--d:${p.d};--delay:${p.delay};--drift:${p.drift}`} />)}
   </div>
@@ -48,7 +49,7 @@ const petals = Array.from({ length: 9 }, (_, i) => ({
     </div>
 
     <div class="hero-shot">
-      <div class="peek" set:html={catSvg()} />
+      <div class="peek" set:html={catSvg(undefined, true)} />
       <div class="frame">
         <Image
           class="theme-img-sakura"

@@ -38,7 +38,10 @@ function setTheme(theme, save = true) {
   if (theme !== 'sakura' && theme !== 'midnight') return;
   root.dataset.theme = theme;
   root.style.colorScheme = theme === 'midnight' ? 'dark' : 'light';
-  document.getElementById('theme-color')?.setAttribute('content', theme === 'midnight' ? '#0b0e1f' : '#fdeef4');
+  const themeColor = root.dataset.season
+    ? (theme === 'midnight' ? '#172038' : '#fff9fc')
+    : (theme === 'midnight' ? '#0b0e1f' : '#fdeef4');
+  document.getElementById('theme-color')?.setAttribute('content', themeColor);
   if (save) {
     try {
       localStorage.setItem(THEME_KEY, theme);

@@ -4,6 +4,9 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { Readable, Writable } = require('node:stream');
 const recovery = require('./spaceweb-recovery');
+const { originAccess } = require('./spaceweb-origin-access');
+const { useWebsiteImageCdn } = require('./website-image-cdn');
+const { publicHtmlMatches } = require('./cloudflare-html');
 const { ROOT, LOCK } = recovery;
 // Адрес FTP-сервера, технический адрес сайта и логин — только в локальном build/website-hosting.local.json (вне git).
 // Безопасный пример без рабочих значений: build/website-hosting.local.example.json
@@ -57,6 +60,7 @@ function plan(project, { preview = true, out = 'website/dist', previewHost } = {
     }
   }
   walk(folder);
+  if (!preview) useWebsiteImageCdn(files, digest);
   for (const required of ['404.html', 'robots.txt', 'sitemap.xml']) if (!files.some(f => f.name === required && f.body.length)) throw new Error('Required website file is missing: ' + required);
   const multipage = files.some(f => MULTIPAGE_ROUTES.some(route => f.name === route + 'index.html'));
   const requiredRoutes = [...new Set([...ROUTES, ...(multipage ? MULTIPAGE_ROUTES : []), ...files.filter(f => f.name.endsWith('/index.html')).map(f => f.name.slice(0, -10))])];
@@ -102,7 +106,8 @@ function plan(project, { preview = true, out = 'website/dist', previewHost } = {
   const htaccess = Buffer.from(redirects + 'DirectoryIndex index.html\nAddDefaultCharset UTF-8\nErrorDocument 403 /404.html\nErrorDocument 404 /404.html\n<IfModule mod_headers.c>\n' + headers +
     '    Header always set X-Content-Type-Options "nosniff"\n' +
     (preview ? '' : '    Header always set Strict-Transport-Security "max-age=86400" env=fl_https\n') +
-    '    <FilesMatch "\\.html$">\n        Header always set Cache-Control "no-cache"\n    </FilesMatch>\n</IfModule>\n<IfModule mod_mime.c>\n    AddType text/vtt .vtt\n    AddType application/manifest+json .webmanifest\n</IfModule>\n');
+    '    <FilesMatch "\\.html$">\n        Header always set Cache-Control "no-cache"\n    </FilesMatch>\n</IfModule>\n<IfModule mod_mime.c>\n    AddType text/vtt .vtt\n    AddType application/manifest+json .webmanifest\n</IfModule>\n' +
+    (preview ? '' : '\n' + originAccess));
   files.push({ name: '.htaccess', body: htaccess, sha256: digest(htaccess) });
   const id = new Date().toISOString().replace(/[-:.TZ]/g, '') + '-' + crypto.randomBytes(4).toString('hex');
   const marker = Buffer.from(JSON.stringify({ id, version, preview, files: files.length, created: new Date().toISOString() }) + '\n');
@@ -233,10 +238,18 @@ async function publish(p, remote, { log = () => {}, verify = async () => {} } = 
 async function verifyPublic(p, config) {
   const origin = p.preview ? (config || hostingConfig()).preview : 'https://femboylauncher.ru';
   for (const route of p.files.filter(f => f.name === 'index.html' || f.name.endsWith('/index.html')).map(f => f.name.slice(0, -10))) {
-    const response = await fetch(origin + '/' + route + '?deployment=' + p.id, { cache: 'no-store', signal: AbortSignal.timeout(20000) });
-    const html = await response.text();
+    let response, html;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        response = await fetch(origin + '/' + route + '?deployment=' + p.id, { cache: 'no-store', signal: AbortSignal.timeout(20000) });
+        html = await response.text();
+        break;
+      } catch (error) {
+        if (attempt === 2) throw error;
+      }
+    }
     const expected = p.files.find(f => f.name === route + 'index.html');
-    if (response.status !== 200 || digest(Buffer.from(html)) !== expected.sha256 || (p.preview && !/noindex/.test(response.headers.get('x-robots-tag') || ''))) throw new Error('Public website verification failed');
+    if (response.status !== 200 || !publicHtmlMatches(html, expected.body.toString('utf8')) || (p.preview && !/noindex/.test(response.headers.get('x-robots-tag') || ''))) throw new Error('Public website verification failed');
   }
 }
 
