@@ -139,9 +139,11 @@ $('#skinActions').addEventListener('click', async (e) => {
     }
   }
   if (act === 'reset') {
-    await call('skins:reset', acc.id).catch((err) => toast(err.message, 'err'));
-    await refresh();
-    toast('Стандартный скин возвращён');
+    try {
+      await call('skins:reset', acc.id);
+      await refresh();
+      toast('Стандартный скин возвращён');
+    } catch (err) { toast(err.message, 'err'); }
   }
 });
 $('#skinFile').onchange = (e) => {

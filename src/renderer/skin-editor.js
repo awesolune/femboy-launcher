@@ -134,12 +134,12 @@
     const ctx = c.getContext('2d');
     const fur = '#ffffff';
     const shade = '#ece7ef';
-    const pink = '#f5aecb';
-    const blush = '#ee93ae';
-    const ink = '#49354e';
-    const hoodie = '#f8cfe1';
-    const cuff = '#eaa8cb';
-    const socks = '#d7c6f2';
+    const pink = '#a64bfa';
+    const blush = '#a64bfa';
+    const ink = '#211b2a';
+    const hoodie = '#25212b';
+    const cuff = '#17141c';
+    const socks = '#a64bfa';
     for (const box of ['Голова', 'Тело', 'Правая рука', 'Левая рука', 'Правая нога', 'Левая нога']) {
       paintBox(ctx, model, box, (f, x, y) => (f.side === 'bottom' || f.side === 'back' ? shade : fur));
     }
@@ -152,19 +152,20 @@
     px(ctx, 8, 13, blush); px(ctx, 15, 13, blush);
     px(ctx, 11, 13, blush); px(ctx, 12, 13, blush);
     px(ctx, 10, 14, ink); px(ctx, 13, 14, ink); px(ctx, 11, 15, '#987c95'); px(ctx, 12, 15, '#987c95');
-    // Уютная розовая толстовка с маленьким сердцем и пушистыми лапками.
+    // Тёмная толстовка с фиолетовым знаком и белыми шнурками.
     paintBox(ctx, model, 'Тело', (f, x, y) => {
-      if (f.side === 'front' && ((y === 3 && (x === 2 || x === 5)) || (y === 4 && x >= 2 && x <= 5) || (y === 5 && x >= 3 && x <= 4))) return '#e986b3';
+      if (f.side === 'front' && y >= 1 && y <= 3 && (x === 2 || x === 5)) return fur;
+      if ((f.side === 'front' || f.side === 'back') && ((y === 5 && (x === 2 || x === 5)) || (y === 6 && (x === 3 || x === 4)) || (y === 7 && (x === 2 || x === 5)))) return socks;
       return y >= 10 ? cuff : hoodie;
     });
-    for (const arm of ['Правая рука', 'Левая рука']) paintBox(ctx, model, arm, (f, x, y) => y >= 10 ? fur : y === 9 ? cuff : hoodie);
-    for (const leg of ['Правая нога', 'Левая нога']) paintBox(ctx, model, leg, (f, x, y) => y < 2 ? '#f3bed8' : y >= 9 ? socks : fur);
+    for (const arm of ['Правая рука', 'Левая рука']) paintBox(ctx, model, arm, (f, x, y) => y >= 11 ? fur : (y === 5 || y === 7) ? socks : y === 10 ? cuff : hoodie);
+    for (const leg of ['Правая нога', 'Левая нога']) paintBox(ctx, model, leg, (f, x, y) => y < 3 ? hoodie : y === 3 ? fur : y >= 10 ? (y === 11 ? fur : cuff) : (y === 5 || y === 7) ? socks : cuff);
     // Бантик на втором слое и светлые кончики ушек.
     paintBox(ctx, model, 'Шапка', (f, x, y) => {
       if (f.side !== 'front') return null;
       if (y === 0 && (x === 0 || x === 7)) return fur;
       if (y === 2 && (x === 5 || x === 7)) return pink;
-      if (y === 2 && x === 6) return '#e986b3';
+      if (y === 2 && x === 6) return socks;
       return null;
     });
     return c;
